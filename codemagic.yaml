@@ -1,0 +1,28 @@
+workflows:
+  android-debug:
+    name: Sudan Streets Android
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+
+    environment:
+      flutter: stable
+
+    scripts:
+      - name: Generate Android project
+        script: |
+          flutter create --platforms=android --org com.sudanstreet.game .
+
+      - name: Install dependencies
+        script: |
+          flutter pub get
+
+      - name: Check Dart code
+        script: |
+          flutter analyze lib/main.dart
+
+      - name: Build Android APK
+        script: |
+          flutter build apk --debug
+
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk

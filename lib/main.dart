@@ -1,253 +1,43 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flame/game.dart';
+import 'game.dart';
 
-void main() {
-  runApp(const SudanStreetsApp());
-}
+void main() => runApp(const App());
 
-class GameCharacter {
-  final String name;
-  final bool female;
-  final Color skin;
-  final Color hair;
-
-  const GameCharacter({
-    required this.name,
-    required this.female,
-    required this.skin,
-    required this.hair,
-  });
-}
-
-const characters = <GameCharacter>[
-  GameCharacter(
-    name: 'أحمد',
-    female: false,
-    skin: Color(0xFF8D5524),
-    hair: Colors.black,
-  ),
-  GameCharacter(
-    name: 'محمد',
-    female: false,
-    skin: Color(0xFFC68642),
-    hair: Colors.black,
-  ),
-  GameCharacter(
-    name: 'عمر',
-    female: false,
-    skin: Color(0xFF6B3E26),
-    hair: Color(0xFF38251B),
-  ),
-  GameCharacter(
-    name: 'مصعب',
-    female: false,
-    skin: Color(0xFFD5A06A),
-    hair: Colors.black,
-  ),
-  GameCharacter(
-    name: 'سارة',
-    female: true,
-    skin: Color(0xFFB87945),
-    hair: Colors.black,
-  ),
-  GameCharacter(
-    name: 'آمنة',
-    female: true,
-    skin: Color(0xFF8D5524),
-    hair: Color(0xFF38251B),
-  ),
-  GameCharacter(
-    name: 'ندى',
-    female: true,
-    skin: Color(0xFFD5A06A),
-    hair: Colors.black,
-  ),
-  GameCharacter(
-    name: 'تسنيم',
-    female: true,
-    skin: Color(0xFFC68642),
-    hair: Color(0xFF38251B),
-  ),
-];
-
-const clothingColors = <Color>[
-  Colors.blue,
-  Colors.red,
-  Colors.green,
-  Colors.purple,
-  Colors.orange,
-  Colors.white,
-];
-
-class SudanStreetsApp extends StatelessWidget {
-  const SudanStreetsApp({super.key});
+class App extends StatelessWidget {
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final game = SudanGame();
+
     return MaterialApp(
-      title: 'شوارع السودان',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        colorSchemeSeed: Colors.amber,
-        useMaterial3: true,
-      ),
-      home: const CharacterSelectionScreen(),
-    );
-  }
-}
-
-class CharacterSelectionScreen extends StatefulWidget {
-  const CharacterSelectionScreen({super.key});
-
-  @override
-  State<CharacterSelectionScreen> createState() =>
-      _CharacterSelectionScreenState();
-}
-
-class _CharacterSelectionScreenState
-    extends State<CharacterSelectionScreen> {
-  int selectedCharacter = 0;
-  int selectedClothing = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('شوارع السودان 🇸🇩'),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: Column(
+      title: 'شوارع السودان',
+      theme: ThemeData.dark(),
+      home: Scaffold(
+        backgroundColor: const Color(0xFF1A0F0A),
+        body: Stack(
           children: [
-            const SizedBox(height: 12),
-            const Text(
-              'اختار شخصيتك',
-              style: TextStyle(
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.all(12),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  childAspectRatio: 0.75,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 8,
-                ),
-                itemCount: characters.length,
-                itemBuilder: (context, index) {
-                  final character = characters[index];
-                  final selected = selectedCharacter == index;
-
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedCharacter = index;
-                      });
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? Colors.amber.withValues(alpha: 0.2)
-                            : Colors.white10,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: selected
-                              ? Colors.amber
-                              : Colors.transparent,
-                          width: 2,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment:
-                            MainAxisAlignment.center,
-                        children: [
-                          CustomPaint(
-                            size: const Size(45, 65),
-                            painter: PersonPainter(
-                              character: character,
-                              clothing:
-                                  clothingColors[selectedClothing],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            character.name,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            const Text(
-              'لون الملابس',
-              style: TextStyle(fontSize: 18),
-            ),
-
-            Wrap(
-              spacing: 10,
-              children: List.generate(
-                clothingColors.length,
-                (index) => GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedClothing = index;
-                    });
-                  },
-                  child: CircleAvatar(
-                    radius: selectedClothing == index ? 19 : 15,
-                    backgroundColor: clothingColors[index],
-                    child: selectedClothing == index
-                        ? const Icon(
-                            Icons.check,
-                            color: Colors.black,
-                            size: 19,
-                          )
-                        : null,
+            GameWidget(game: game),
+            Positioned(
+              top: 36,
+              left: 8,
+              right: 8,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _Btn(Icons.skip_previous, () {
+                    if (game.levelIdx > 0) game.start(game.levelIdx - 1);
+                  }),
+                  Row(
+                    children: [
+                      _Btn(Icons.directions_car, game.nextCar),
+                      const SizedBox(width: 8),
+                      _Btn(Icons.refresh, () => game.start(game.levelIdx)),
+                    ],
                   ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => GameScreen(
-                          character:
-                              characters[selectedCharacter],
-                          clothing:
-                              clothingColors[selectedClothing],
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Padding(
-                    padding: EdgeInsets.all(14),
-                    child: Text(
-                      'ابدأ المغامرة',
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                ),
+                ],
               ),
             ),
           ],
@@ -257,153 +47,27 @@ class _CharacterSelectionScreenState
   }
 }
 
-class PersonPainter extends CustomPainter {
-  final GameCharacter character;
-  final Color clothing;
-
-  PersonPainter({
-    required this.character,
-    required this.clothing,
-  });
+class _Btn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback tap;
+  const _Btn(this.icon, this.tap);
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-
-    canvas.scale(
-      size.width / 45,
-      size.height / 65,
-    );
-
-    final skinPaint = Paint()..color = character.skin;
-    final hairPaint = Paint()..color = character.hair;
-    final shirtPaint = Paint()..color = clothing;
-    final pantsPaint = Paint()
-      ..color = const Color(0xFF263849);
-
-    // Legs
-    canvas.drawRect(
-      const Rect.fromLTWH(13, 43, 8, 18),
-      pantsPaint,
-    );
-
-    canvas.drawRect(
-      const Rect.fromLTWH(25, 43, 8, 18),
-      pantsPaint,
-    );
-
-    // Arms
-    canvas.drawRect(
-      const Rect.fromLTWH(5, 25, 8, 22),
-      skinPaint,
-    );
-
-    canvas.drawRect(
-      const Rect.fromLTWH(33, 25, 8, 22),
-      skinPaint,
-    );
-
-    // Body
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(12, 23, 22, 24),
-        const Radius.circular(5),
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: tap,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.black54,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.amber, width: 1.5),
+        ),
+        child: Icon(icon, color: Colors.amber, size: 22),
       ),
-      shirtPaint,
     );
-
-    // Hair
-    canvas.drawOval(
-      const Rect.fromLTWH(12, 2, 22, 23),
-      hairPaint,
-    );
-
-    // Face
-    canvas.drawOval(
-      const Rect.fromLTWH(14, 8, 18, 19),
-      skinPaint,
-    );
-
-    // Eyes
-    final eyePaint = Paint()..color = Colors.black;
-
-    canvas.drawCircle(
-      const Offset(19, 16),
-      1.2,
-      eyePaint,
-    );
-
-    canvas.drawCircle(
-      const Offset(27, 16),
-      1.2,
-      eyePaint,
-    );
-
-    canvas.restore();
   }
-
-  @override
-  bool shouldRepaint(covariant PersonPainter oldDelegate) {
-    return oldDelegate.character != character ||
-        oldDelegate.clothing != clothing;
-  }
-}
-
-class GameScreen extends StatefulWidget {
-  final GameCharacter character;
-  final Color clothing;
-
-  const GameScreen({
-    super.key,
-    required this.character,
-    required this.clothing,
-  });
-
-  @override
-  State<GameScreen> createState() => _GameScreenState();
-}
-
-class _GameScreenState extends State<GameScreen> {
-  double playerX = 0;
-  double playerY = 0;
-
-  int mission = 0;
-  int money = 0;
-
-  final List<Offset> missionPoints = [
-    const Offset(120, 100),
-    const Offset(-130, 160),
-    const Offset(150, -150),
-  ];
-
-  final List<String> missionNames = [
-    'امشي لموقف الركشات',
-    'وصل إلى السوق',
-    'ارجع إلى نقطة اللقاء',
-  ];
-
-  void move(double dx, double dy) {
-    if (mission >= missionPoints.length) return;
-
-    setState(() {
-      playerX = (playerX + dx).clamp(-200.0, 200.0);
-      playerY = (playerY + dy).clamp(-200.0, 200.0);
-
-      final target = missionPoints[mission];
-
-      final distance = math.sqrt(
-        math.pow(playerX - target.dx, 2) +
-            math.pow(playerY - target.dy, 2),
-      );
-
-      if (distance < 24) {
-        mission++;
-        money += 100;
-
-        if (mission == missionPoints.length) {
-          _showWinDialog();
-        }
-      }
+}      }
     });
   }
 

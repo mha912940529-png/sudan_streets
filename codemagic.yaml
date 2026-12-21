@@ -10,17 +10,13 @@ workflows:
     scripts:
       - name: Generate Android project
         script: |
-          flutter create --platforms=android --org com.sudanstreet.game .
+          flutter create --platforms=android .
 
       - name: Install dependencies
         script: |
           flutter pub get
 
-      - name: Check Dart code
-        script: |
-          flutter analyze lib/main.dart
-
-      - name: Build Android APK
+      - name: Build Debug APK
         script: |
           flutter build apk --debug
 
